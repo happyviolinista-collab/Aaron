@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#06b6d4">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -16,92 +16,141 @@
   <style>
     * { box-sizing: border-box; }
     html, body {
-      margin: 0; padding: 0; width: 100%; height: 100%;
-      background-color: #f0f7ff;
+      margin: 0; padding: 0; width: 100%; min-height: 100dvh;
+      background: linear-gradient(135deg, #e0f2fe 0%, #fef9c3 55%, #fae8ff 100%);
       font-family: 'Chakra Petch', 'Fredoka', 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif;
-      overflow-x: hidden;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px;
+      color: #0f172a;
     }
-    .frame-wrapper {
-      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-      overflow-x: hidden;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-    }
-    iframe {
-      position: absolute;
-      top: 0;
-      left: 0;
+    .boot-card {
+      max-width: 390px;
       width: 100%;
-      height: 100%;
-      border: none;
-      display: block;
+      background: #ffffff;
+      border: 3px solid #0f172a;
+      border-radius: 24px;
+      box-shadow: 6px 6px 0px #0f172a;
+      padding: 26px 22px;
+      text-align: center;
     }
-    iframe.crop-gas-bar {
-      top: -68px;
-      height: calc(100% + 68px);
+    .boot-spinner {
+      width: 42px; height: 42px;
+      margin: 0 auto 12px;
+      border: 4px solid #bae6fd;
+      border-top-color: #0284c7;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
     }
-    @media (min-width: 768px) {
-      iframe.crop-gas-bar {
-        top: -54px;
-        height: calc(100% + 54px);
-      }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .boot-btn {
+      display: inline-block;
+      margin: 6px 4px 0;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 2.5px solid #0f172a;
+      box-shadow: 3px 3px 0px #0f172a;
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-decoration: none;
+      cursor: pointer;
     }
+    .boot-btn.primary { background: #0ea5e9; color: #ffffff; }
+    .boot-btn.secondary { background: #fef08a; color: #0f172a; }
   </style>
 </head>
 <body>
-  <div class="frame-wrapper" id="frameWrap">
-    <iframe id="appFrame" allow="autoplay; camera *; microphone *; clipboard-read; clipboard-write; display-capture"></iframe>
+  <div class="boot-card">
+    <div id="bootSpinner" class="boot-spinner"></div>
+    <div style="font-weight:800;font-size:1.05rem;">🇬🇧 ✈️ 🇯🇵 Aaron Smart Classroom</div>
+    <div style="font-size:0.86rem;color:#334155;margin-top:6px;" id="bootStatus">กำลังเตรียมห้องเรียนและเชื่อมต่อระบบ...</div>
+    <div id="bootActions" style="display:none;margin-top:14px;">
+      <button type="button" class="boot-btn primary" onclick="window.location.reload()">🔄 ลองโหลดใหม่</button>
+      <a id="bootDirectLink" href="https://script.google.com/macros/s/AKfycbyHp3DEmTj5St_X-OgvhRzP2sEfQx58dtFuV-cLBQYkJkegpZ37pozLtzzF59so1DqF/exec" class="boot-btn secondary">🌐 เปิดหน้าตรง</a>
+    </div>
   </div>
 
   <script>
-    const AARON_URL = "https://script.google.com/macros/s/AKfycbyHp3DEmTj5St_X-OgvhRzP2sEfQx58dtFuV-cLBQYkJkegpZ37pozLtzzF59so1DqF/exec";
+    (function () {
+      const AARON_URL = "https://script.google.com/macros/s/AKfycbyHp3DEmTj5St_X-OgvhRzP2sEfQx58dtFuV-cLBQYkJkegpZ37pozLtzzF59so1DqF/exec";
+      const SHELL_KEY = "aaron_neopop_shell_v4";
+      const EXPECTED = "NEO-POP LANGUAGE ARCADE";
 
-    try {
-      localStorage.removeItem("aaron_standalone_shell_v1");
-      localStorage.removeItem("aaron_standalone_shell_v2");
-    } catch (e) {}
+      try {
+        localStorage.removeItem("aaron_standalone_shell_v1");
+        localStorage.removeItem("aaron_standalone_shell_v2");
+        localStorage.removeItem("aaron_standalone_shell_v3");
+      } catch (e) {}
 
-    function bootStandaloneShell(targetUrl, shellKey, expectedMarker) {
+      let booted = false;
       function writeShell(htmlStr) {
+        if (booted) return;
+        booted = true;
         document.open();
         document.write(htmlStr);
         document.close();
       }
-      function fallbackToIframe() {
-        const frame = document.getElementById("appFrame");
-        if (frame) {
-          frame.classList.add("crop-gas-bar");
-          frame.src = targetUrl + window.location.search;
-        }
+
+      function showRecovery(msg) {
+        if (booted) return;
+        const sp = document.getElementById("bootSpinner");
+        const st = document.getElementById("bootStatus");
+        const act = document.getElementById("bootActions");
+        const lnk = document.getElementById("bootDirectLink");
+        if (sp) sp.style.display = "none";
+        if (st) st.textContent = msg;
+        if (lnk) lnk.href = AARON_URL + (window.location.search || "");
+        if (act) act.style.display = "block";
       }
-      function fetchAndCacheShell(isBackground) {
-        fetch(targetUrl + "?action=standalone_html", { redirect: "follow" })
-          .then(r => r.json())
-          .then(res => {
-            if (res && res.status === "SUCCESS" && res.html) {
-              try { localStorage.setItem(shellKey, res.html); } catch (e) {}
-              if (!isBackground) writeShell(res.html);
-            } else if (!isBackground) {
-              fallbackToIframe();
+
+      const META_KEY = SHELL_KEY + "_ts";
+      let cachedShell = null;
+      let cachedAt = 0;
+      try {
+        cachedShell = localStorage.getItem(SHELL_KEY);
+        cachedAt = Number(localStorage.getItem(META_KEY) || "0");
+      } catch (e) {}
+      const hasValidCache = Boolean(cachedShell && cachedShell.includes(EXPECTED));
+      const forceFresh = /[?&](fresh|v|reload)=/i.test(window.location.search);
+      const isFreshCache = hasValidCache && !forceFresh && (Date.now() - cachedAt < 10 * 60 * 1000);
+
+      if (isFreshCache) {
+        writeShell(cachedShell);
+        return;
+      }
+
+      function fetchGasJson(attempt) {
+        const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const tid = ctl ? setTimeout(() => ctl.abort(), attempt === 1 ? 8000 : 12000) : null;
+        fetch(AARON_URL + "?action=standalone_html", { redirect: "follow", signal: ctl ? ctl.signal : undefined })
+          .then((r) => {
+            if (!r.ok) throw new Error("HTTP " + r.status);
+            return r.json();
+          })
+          .then((data) => {
+            if (data && data.status === "SUCCESS" && data.html && data.html.includes(EXPECTED)) {
+              try {
+                localStorage.setItem(SHELL_KEY, data.html);
+                localStorage.setItem(META_KEY, String(Date.now()));
+              } catch (e) {}
+              writeShell(data.html);
+            } else {
+              throw new Error("Invalid payload");
             }
           })
           .catch(() => {
-            if (!isBackground) fallbackToIframe();
-          });
+            if (attempt < 2) {
+              setTimeout(() => fetchGasJson(attempt + 1), 500);
+            } else if (hasValidCache) {
+              writeShell(cachedShell);
+            } else {
+              showRecovery("เชื่อมต่อไม่สำเร็จ (หากเปิดจาก Facebook / Instagram แตะ ⋯ มุมบนขวาแล้วเลือก เปิดใน Safari / Chrome)");
+            }
+          })
+          .finally(() => { if (tid) clearTimeout(tid); });
       }
-      let cachedShell = null;
-      try { cachedShell = localStorage.getItem(shellKey); } catch (e) {}
-      if (cachedShell && cachedShell.includes(expectedMarker)) {
-        setTimeout(() => fetchAndCacheShell(true), 1200);
-        writeShell(cachedShell);
-      } else {
-        fetchAndCacheShell(false);
-      }
-    }
 
-    bootStandaloneShell(AARON_URL, "aaron_neopop_shell_v3", "NEO-POP LANGUAGE ARCADE");
+      fetchGasJson(1);
+    })();
   </script>
 </body>
 </html>
