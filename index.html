@@ -117,8 +117,8 @@
     // 1. URL ร้านชาบู
     const SHABU_URL = "https://script.google.com/macros/s/AKfycbynNg5wbR8JwHeumgDj44FDe7TCk0ESO3k5HJSRK0VNY5aRtCyEzTqUT9fATV-Vp9tm/exec";
     
-    // 2. URL ห้องเรียน Aaron Smart Classroom (English & Japanese - แยกเฉพาะของ Aaron)
-    const AARON_URL = "https://script.google.com/macros/s/AKfycbyHp3DEmTj5St_X-OgvhRzP2sEfQx58dtFuV-cLBQYkJkegpZ37pozLtzzF59so1DqF/exec";
+    // 2. URL ห้องเรียน Aaron Smart Classroom (โรงเรียนปากน้ำปราณวิทยา — ระบบใหม่ รหัส 4 หลัก)
+    const AARON_URL = "https://script.google.com/macros/s/AKfycbzl6mLIp4iXRoZQG1UomMX5rCAIOWxpQqZ3A7lUiGpGL-YY4-sbBYxr_4MGmRU7dMX9/exec";
 
     // 3. URL ห้องเรียนสังคมคาเฟ่ คุณครูพิชามญ คงมีผล (โรงเรียนบ้านหุบกระทิง จ.ราชบุรี - แยกเฉพาะของครูพิชามญ)
     const PICHAMON_URL = "https://script.google.com/macros/s/AKfycbwQscZsFfHLByOeRMV4b3EhkaE0a5TUH7AKGoK_U_C9mQn_51cf-pXAI3whcEmC3E_q/exec";
@@ -140,7 +140,7 @@
       const examKeywords = ["exam", "quiz", "test"];
       const dangKeywords = ["dang", "math"];
       const pichamonKeywords = ["social", "pichamon", "cafe"];
-      const aaronKeywords = ["class", "aaron", "sid"];
+      const aaronKeywords = ["class", "aaron", "sid", "pnp", "paknampran"];
 
       return {
         params,
@@ -314,15 +314,18 @@
       document.body.style.backgroundColor = "#fff9f5";
       bootStandaloneShell(PICHAMON_URL, "pichamon_cafe_shell_v3", "คุณครูพิชามญ คงมีผล");
     } else if (isAaron && !params.has("iframe")) {
-      // ⚡ โหมด Direct Native CDN Standalone สำหรับ Aaron Smart Classroom (?class=1, ?aaron=1, ?sid=...)
-      document.title = "🇬🇧🇯🇵 Aaron Smart Classroom — Tokyo–London Language Arcade";
-      document.body.style.backgroundColor = "#f0f7ff";
+      // ⚡ โหมด Direct Native CDN Standalone สำหรับโรงเรียนปากน้ำปราณวิทยา (?class=1, ?aaron=1, ?pnp=1, ?sid=...)
+      document.title = "ระบบห้องเรียนอัจฉริยะ — โรงเรียนปากน้ำปราณวิทยา";
+      document.body.style.backgroundColor = "#f8fafc";
+      const bt = document.getElementById("bootTitle");
+      if (bt) bt.textContent = "🏫 โรงเรียนปากน้ำปราณวิทยา";
       try {
         localStorage.removeItem("aaron_standalone_shell_v1");
         localStorage.removeItem("aaron_standalone_shell_v2");
         localStorage.removeItem("aaron_standalone_shell_v3");
+        localStorage.removeItem("aaron_neopop_shell_v4");
       } catch (e) {}
-      bootDirectCdn("aaron_app.html", "aaron_neopop_shell_v4", AARON_URL, "NEO-POP LANGUAGE ARCADE");
+      bootDirectCdn("aaron_app.html", "paknampran_official_shell_v1", AARON_URL, "AARON SMART CLASSROOM");
     } else {
       let targetUrl = SHABU_URL;
       const frame = document.getElementById("appFrame");
